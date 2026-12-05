@@ -37,7 +37,8 @@
     "chrome-launcher": "^1.2.1",
     "glob": "^14.0.6",
     "lighthouse": "13.4.1",
-    "minimatch": "^11.0.8",
-    "qs": "^6.16.0"
+    "minimatch": "^11.0.10",
+    "qs": "^6.16.0",
+    "cross-spawn": "^7.1.2"
   }
 }
