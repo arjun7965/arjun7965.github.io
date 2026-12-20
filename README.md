@@ -192,3 +192,18 @@ The site implements a comprehensive theme toggle:
 ## License
 
 © 2026 Arjun Vinod. All rights reserved.
+
+### Regression checks
+
+Install the browsers with `npx playwright install chromium firefox webkit`.
+Chromium runs the full suite. Firefox and WebKit also run the layout, theme,
+and bookshelf tests. The Windows CI job compares Chromium screenshots of the
+homepage and featured book. After an intentional design change, run
+`npx playwright test visual.spec.js --project=chromium --update-snapshots`
+on Windows and inspect the new images before committing them.
+
+`npm test` checks image file sizes (100 KiB per asset, 256 KiB for social
+previews) and validates the homepage profile metadata. Run `npm run check:links`
+to check outbound links online. This also runs weekly in GitHub Actions.
+Restricted responses are reported as unverified. Network errors and other
+unsuccessful responses fail the check.

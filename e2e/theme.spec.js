@@ -32,7 +32,7 @@ for (const { name, url, selector } of [
 
             releaseTheme();
             await page.waitForLoadState('load');
-            await expect(page.locator('.theme-toggle')).toHaveAttribute('aria-label', 'Switch to dark mode');
+            await expect(page.locator('.theme-toggle')).toHaveAttribute('aria-label', 'Dark mode');
 
             // Wait for any finite transitions so a fade back to zero cannot pass.
             await page.evaluate(async () => {
@@ -86,7 +86,7 @@ test.describe('unavailable theme storage', () => {
                 const themeColor = page.locator('meta[name="theme-color"]');
                 await expect(html).toHaveAttribute('data-theme', 'dark');
                 await expect(toggle).toHaveAttribute('aria-checked', 'true');
-                await expect(toggle).toHaveAttribute('aria-label', 'Switch to light mode');
+                await expect(toggle).toHaveAttribute('aria-label', 'Dark mode');
                 const darkIcon = await icon.getAttribute('d');
                 const darkThemeColor = await themeColor.getAttribute('content');
 
@@ -100,7 +100,7 @@ test.describe('unavailable theme storage', () => {
                 await toggle.click();
                 await expect(html).toHaveAttribute('data-theme', 'light');
                 await expect(toggle).toHaveAttribute('aria-checked', 'false');
-                await expect(toggle).toHaveAttribute('aria-label', 'Switch to dark mode');
+                await expect(toggle).toHaveAttribute('aria-label', 'Dark mode');
                 await expect(icon).not.toHaveAttribute('d', darkIcon);
                 await expect(themeColor).not.toHaveAttribute('content', darkThemeColor);
                 if (darkCover) await expect(cover).not.toHaveAttribute('src', darkCover);
@@ -108,7 +108,7 @@ test.describe('unavailable theme storage', () => {
                 await toggle.click();
                 await expect(html).toHaveAttribute('data-theme', 'dark');
                 await expect(toggle).toHaveAttribute('aria-checked', 'true');
-                await expect(toggle).toHaveAttribute('aria-label', 'Switch to light mode');
+                await expect(toggle).toHaveAttribute('aria-label', 'Dark mode');
                 await expect(icon).toHaveAttribute('d', darkIcon);
                 await expect(themeColor).toHaveAttribute('content', darkThemeColor);
                 if (darkCover) await expect(cover).toHaveAttribute('src', darkCover);
@@ -132,7 +132,27 @@ test.describe('corrupted theme storage', () => {
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
         await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0a0a0a');
         await expect(page.locator('.theme-toggle')).toHaveAttribute('aria-checked', 'true');
-        await expect(page.locator('.theme-toggle')).toHaveAttribute('aria-label', 'Switch to light mode');
+        await expect(page.locator('.theme-toggle')).toHaveAttribute('aria-label', 'Dark mode');
         expect(errors).toEqual([]);
     });
+});
+
+test('theme follows the system until overridden and syncs across tabs', async ({ page, context }) => {
+    const other = await context.newPage();
+    await blockExternalRequests(other);
+    await page.goto('/');
+    await other.goto('/books/');
+    const toggle = page.getByRole('switch', { name: 'Dark mode' });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(toggle).toBeChecked();
+    await toggle.click();
+    await expect(other.locator('html')).toHaveAttribute('data-theme', 'light');
+    await other.emulateMedia({ colorScheme: 'dark' });
+    await expect(other.locator('.theme-toggle')).not.toBeChecked();
+    await other.locator('.theme-toggle').click();
+    await expect(toggle).toBeChecked();
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(toggle).toBeChecked();
+    await other.evaluate(() => localStorage.removeItem('theme'));
+    await expect(toggle).not.toBeChecked();
 });

@@ -66,16 +66,22 @@ test('covers are served self-hosted and actually load', async ({ page }) => {
     await expect.poll(() => firstCover.evaluate(img => img.complete && img.naturalWidth > 1)).toBe(true);
 });
 
-test('book titles link to the same destinations as their covers', async ({ page }) => {
+test('each book has one title link that also covers its image', async ({ page }) => {
     await page.goto('/books/');
     const cards = page.locator('.book-item');
 
     for (let i = 0; i < await cards.count(); i++) {
         const card = cards.nth(i);
-        await expect(card.locator('.book-title-link')).toHaveAttribute(
-            'href',
-            await card.locator('.book-cover a').getAttribute('href')
-        );
+        await expect(card.getByRole('link')).toHaveCount(1);
+        await expect(card.locator('.book-title-link')).toHaveAttribute('href', /^https:/);
+        const cover = card.locator('.book-cover img');
+        await cover.scrollIntoViewIfNeeded();
+        await expect(card).toHaveClass(/reveal-complete/);
+        expect(await cover.evaluate(img => {
+            const rect = img.getBoundingClientRect();
+            return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+                .matches('.book-title-link');
+        })).toBe(true);
     }
 });
 

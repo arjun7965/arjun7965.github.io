@@ -226,7 +226,7 @@ test.describe('system theme preference', () => {
         await page.goto('/');
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
         await expect(page.locator('.theme-toggle')).toHaveAttribute('aria-checked', 'true');
-        await expect(page.locator('.theme-toggle')).toHaveAttribute('aria-label', 'Switch to light mode');
+        await expect(page.locator('.theme-toggle')).toHaveAttribute('aria-label', 'Dark mode');
     });
 });
 
