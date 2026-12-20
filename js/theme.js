@@ -15,8 +15,10 @@ function isValidTheme(value) {
     return value === 'light' || value === 'dark';
 }
 
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+
 function getSystemTheme() {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return systemTheme.matches ? 'dark' : 'light';
 }
 
 function resolveTheme(value) {
@@ -34,8 +36,6 @@ try {
 } catch {
     // Storage can be disabled; the system theme still works.
 }
-const currentTheme = savedTheme || getSystemTheme();
-document.documentElement.setAttribute('data-theme', currentTheme);
 
 function updateIcon(theme) {
     const svg = document.querySelector('.theme-toggle-slider .icon-moon');
@@ -56,44 +56,34 @@ function updateThemeColor(theme) {
     if (meta) meta.setAttribute('content', THEME_COLORS[safeTheme]);
 }
 
-function toggleTheme() {
-    const theme = resolveTheme(document.documentElement.getAttribute('data-theme'));
-    const newTheme = theme === 'light' ? 'dark' : 'light';
-
-    document.documentElement.setAttribute('data-theme', newTheme);
-    try {
-        localStorage.setItem('theme', newTheme);
-    } catch {
-        // Keep the control and cover updates working without persistence.
-    }
-
-    // Update icon
-    updateIcon(newTheme);
-    updateThemeColor(newTheme);
-
-    // Update aria-label for accessibility
-    const btn = document.querySelector('.theme-toggle');
-    if (btn) {
-        btn.setAttribute('aria-label', newTheme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
-        btn.setAttribute('aria-checked', newTheme === 'dark' ? 'true' : 'false');
-    }
-
-    // Dispatch custom event for theme change
-    document.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: newTheme } }));
-}
-
-// Set initial icon and aria-label on page load
-window.addEventListener('DOMContentLoaded', () => {
-    const theme = resolveTheme(document.documentElement.getAttribute('data-theme'));
+function applyTheme(notify = true) {
+    const theme = resolveTheme(savedTheme);
     document.documentElement.setAttribute('data-theme', theme);
     updateIcon(theme);
     updateThemeColor(theme);
+    document.querySelector('.theme-toggle')?.setAttribute('aria-checked', String(theme === 'dark'));
+    if (notify) document.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme } }));
+}
 
-    // Set initial aria-label and attach event listener
-    const btn = document.querySelector('.theme-toggle');
-    if (btn) {
-        btn.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
-        btn.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
-        btn.addEventListener('click', toggleTheme);
+function toggleTheme() {
+    savedTheme = resolveTheme(savedTheme) === 'dark' ? 'light' : 'dark';
+    try {
+        localStorage.setItem('theme', savedTheme);
+    } catch {
+        // Keep the choice for this page when storage is disabled.
     }
+    applyTheme();
+}
+
+// This script is deferred, so the switch is already in the DOM.
+applyTheme(false);
+document.querySelector('.theme-toggle')?.addEventListener('click', toggleTheme);
+systemTheme.addEventListener('change', () => {
+    if (!savedTheme) applyTheme();
+});
+window.addEventListener('storage', event => {
+    if (event.key !== 'theme' && event.key !== null) return;
+    if (event.storageArea !== localStorage) return;
+    savedTheme = isValidTheme(event.newValue) ? event.newValue : null;
+    applyTheme();
 });

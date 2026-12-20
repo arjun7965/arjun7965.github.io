@@ -13,7 +13,7 @@ function read(file) {
 
 function inlineBootstrap(html) {
     const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
-    const inline = scripts.filter(([, attributes]) => !/\bsrc\s*=/.test(attributes));
+    const inline = scripts.filter(([, attributes]) => !/\bsrc\s*=|type="application\/ld\+json"/.test(attributes));
     assert.equal(inline.length, 1, 'expected exactly one inline script');
     return inline[0][2];
 }
@@ -108,4 +108,28 @@ test('HTML linter script covers every HTML page', () => {
     assert.equal(args[0], 'htmlhint');
     const fileArgs = args.slice(1).filter(arg => !arg.startsWith('-'));
     assert.deepEqual([...fileArgs].sort(), [...HTML_FILES].sort());
+});
+
+test('homepage Person metadata matches the visible profile and social links', () => {
+    const html = read('index.html');
+    const data = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(data);
+    const person = JSON.parse(data[1]);
+    assert.equal(person['@context'], 'https://schema.org');
+    assert.equal(person['@type'], 'Person');
+    assert.ok(html.includes('<link rel="canonical" href="' + person.url + '">'));
+    assert.ok(html.includes('id="hero-title">' + person.name + '</h1>'));
+    assert.ok(html.includes(person.jobTitle.replace('&', '&amp;') + ' <span>at ' + person.worksFor.name));
+    assert.equal(person.sameAs.length, 3);
+    for (const url of person.sameAs) assert.ok(html.includes('href="' + url + '"'));
+});
+
+test('self-hosted images stay within per-file transfer budgets', () => {
+    const root = path.join(ROOT, 'images');
+    for (const file of fs.readdirSync(root, { recursive: true })) {
+        if (!/\.(avif|gif|ico|jpe?g|png|svg|webp)$/i.test(file)) continue;
+        const limitKiB = ['og-image.png', 'books-og.png'].includes(file) ? 256 : 100;
+        const bytes = fs.statSync(path.join(root, file)).size;
+        assert.ok(bytes <= limitKiB * 1024, file + ' exceeds ' + limitKiB + ' KiB');
+    }
 });

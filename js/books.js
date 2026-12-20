@@ -140,7 +140,7 @@ const READING_LIST = [
                 author: "Annie Duke",
                 shortTitle: "Thinking in Bets",
                 altText: "Thinking in Bets by Annie Duke",
-                link: "https://www.thriftbooks.com/w/thinking-in-bets-making-smarter-decisions-when-you-dont-have-all-the-facts_annie-duke/18603016/?resultid=74d7743c-3e5d-4c55-a850-24840b148172#edition=20707873&idiq=41576266",
+                link: "https://www.thriftbooks.com/w/thinking-in-bets-making-smarter-decisions-when-you-dont-have-all-the-facts_annie-duke/18603016/#edition=20707873",
                 isbn: "9780735216372",
                 altIsbns: "0735216371,9780735216358,0735216355",
                 notes: "A decision-making guide from former professional poker player Annie Duke, using lessons from probability, uncertainty, and poker to show how to separate decision quality from outcomes, think in bets, and make smarter choices when the facts are incomplete.",
@@ -169,7 +169,7 @@ const READING_LIST = [
                 author: "Dawson Church",
                 shortTitle: "Mind to Matter",
                 altText: "Mind to Matter by Dawson Church",
-                link: "https://www.thriftbooks.com/w/mind-to-matter-the-astonishing-science-of-how-your-brain-creates-material-reality_dawson-church/18645933/?resultid=2de6c45e-dd46-4b5c-92e6-cf8019dea194#edition=19846831&idiq=32358812",
+                link: "https://www.thriftbooks.com/w/mind-to-matter-the-astonishing-science-of-how-your-brain-creates-material-reality_dawson-church/18645933/#edition=19846831",
                 isbn: "9781788171151",
                 notes: "An exploration of the mind-body connection, revealing scientific evidence for how consciousness and intention can influence physical reality, healing, and the material world around us.",
             },
@@ -177,7 +177,7 @@ const READING_LIST = [
                 title: "The Courage to Be Disliked",
                 author: "Ichiro Kishimi and Fumitake Koga",
                 altText: "The Courage to Be Disliked by Ichiro Kishimi and Fumitake Koga",
-                link: "https://www.thriftbooks.com/w/the-courage-to-be-disliked_ichiro-kishimi_fumitake-koga/10893847/?resultid=d93bd8ae-8fc6-4db4-880f-134d5c931410#edition=73839563&idiq=85807882",
+                link: "https://www.thriftbooks.com/w/the-courage-to-be-disliked_ichiro-kishimi_fumitake-koga/10893847/#edition=73839563",
                 isbn: "9781501197277",
                 altIsbns: "9780646824857,9784477308265",
                 notes: "A groundbreaking dialogue that reimagines Adlerian psychology through modern conversations, exploring how we can break free from past trauma, embrace our potential, and live authentically by having the courage to be disliked. Introduces Alfred Adler's revolutionary teleology approach—the idea that we are driven by future goals rather than past causes (etiology)—challenging the notion that our history determines our destiny.",
@@ -192,7 +192,7 @@ const READING_LIST = [
                 title: "Paper Soldiers: How the Weaponization of the Dollar Changed the World Order",
                 author: "Saleha Mohsin",
                 altText: "Paper Soldiers by Saleha Mohsin",
-                link: "https://www.thriftbooks.com/w/paper-soldiers-how-the-weaponization-of-the-dollar-changed-the-world-order_saleha-mohsin/55037738/?resultid=b45c7b57-ac03-4945-9e3d-74a29ea8aab4#edition=67591091&idiq=57992781",
+                link: "https://www.thriftbooks.com/w/paper-soldiers-how-the-weaponization-of-the-dollar-changed-the-world-order_saleha-mohsin/55037738/#edition=67591091",
                 isbn: "9780593539118",
                 notes: "An inside look at how the U.S. dollar became a powerful geopolitical weapon through financial sanctions and economic warfare, reshaping global power dynamics and raising questions about the future of American financial dominance.",
             },
@@ -200,7 +200,7 @@ const READING_LIST = [
                 title: "The Case Against the Fed",
                 author: "Murray N. Rothbard",
                 altText: "The Case Against the Fed by Murray N. Rothbard",
-                link: "https://www.thriftbooks.com/w/the-case-against-the-fed_murray-n-rothbard/343797/#edition=4404863&idiq=4178217",
+                link: "https://www.thriftbooks.com/w/the-case-against-the-fed_murray-n-rothbard/343797/#edition=4404863",
                 isbn: "9781987817720",
                 notes: "A foundational critique of the Federal Reserve System, examining its origins, operations, and effects on the economy while arguing for a return to free-market banking and sound money backed by gold.",
             },
@@ -259,9 +259,7 @@ function readingListHtml() {
             return `
                     <article class="book-item${featuredClass}">
                         <div class="book-cover">
-                            <a href="${escapeHtml(book.link)}" target="_blank" rel="noopener noreferrer">
-                                <img ${loadingAttributes} decoding="async" src="${escapeHtml(localCoverPath(book))}" alt="${escapeHtml(book.altText)}" data-title="${escapeHtml(shortTitleOf(book))}" data-author="${escapeHtml(book.author)}">
-                            </a>
+                            <img ${loadingAttributes} decoding="async" src="${escapeHtml(localCoverPath(book))}" alt="${escapeHtml(book.altText)}" data-title="${escapeHtml(shortTitleOf(book))}" data-author="${escapeHtml(book.author)}">
                         </div>
                         <div class="book-details">
                             <h3 class="book-title"><a class="book-title-link" href="${escapeHtml(book.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(book.title)}</a>${badge}</h3>

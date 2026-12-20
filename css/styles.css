@@ -341,7 +341,8 @@ footer {
   align-items: stretch;
 }
 
-.book-item { 
+.book-item {
+  position: relative;
   height: 100%;
   margin: 0;
   padding: 1.25rem;
@@ -364,13 +365,17 @@ footer {
   width: 84px;
 }
 
-.book-cover a { 
-  display: block; 
-  transition: transform 0.25s ease;
+/* Extend the title link over the cover while keeping notes selectable. */
+.book-title-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
-.book-cover a:hover { 
-  transform: translateY(-4px);
+.book-author,
+.book-notes,
+.currently-reading-badge {
+  position: relative;
 }
 
 .book-cover img {
@@ -504,11 +509,19 @@ footer {
   margin: 0 0 1.25rem;
 }
 
+.hero-role span {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.print-contact { display: none; }
+
 .hero-desc {
   font-size: clamp(1rem, 0.9rem + 0.4vw, 1.15rem);
   color: var(--text-secondary);
-  max-width: 500px;
+  max-width: 580px;
   margin: 0 auto 1.5rem;
+  text-wrap: pretty;
   line-height: 1.7;
 }
 
@@ -1018,6 +1031,8 @@ footer {
   }
 
   .currently-reading-badge {
+    display: flex;
+    width: fit-content;
     margin: 0.35rem 0 0;
     white-space: normal;
   }
@@ -1053,6 +1068,17 @@ footer {
   }
 
   .home-band { padding: 1.25rem; }
+
+  .hero-role {
+    letter-spacing: 0.06em;
+    margin-bottom: 0.75rem;
+    text-wrap: balance;
+  }
+
+  .hero-desc {
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
 
   .hero-actions {
     flex-direction: column;
@@ -1098,6 +1124,13 @@ footer {
     --color-accent-text: #0f766e;
 
     color-scheme: light;
+  }
+
+  .print-contact { display: block; }
+
+  .hero-name {
+    background: none;
+    -webkit-text-fill-color: currentcolor;
   }
 
   header,

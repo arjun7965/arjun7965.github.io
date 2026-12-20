@@ -11,6 +11,7 @@
     "lint:js": "eslint .",
     "lint": "npm run lint:html && npm run lint:css && npm run lint:js",
     "test": "node --test",
+    "check:links": "node scripts/check-links.js",
     "test:e2e": "playwright test",
     "lighthouse": "lhci autorun"
   },
