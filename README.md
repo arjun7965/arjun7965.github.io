@@ -82,6 +82,7 @@ The site uses a modern minimalist design language:
 │   ├── check-links.js      # External link checks
 │   ├── verify-deployment.js # Live deployment comparison
 │   ├── fetch-covers.js     # Downloads missing covers from Open Library into images/covers/
+│   ├── serve-tests.py     # Loopback HTTP server for parallel Playwright tests
 │   ├── optimize-images.js  # Creates WebP versions of covers and large logos
 │   └── render-books.js     # Bakes the reading list into books/index.html
 ├── test/
