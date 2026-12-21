@@ -1,5 +1,9 @@
 const { defineConfig, devices } = require('@playwright/test');
 
+const { testOrigin } = require('./e2e/utils');
+const port = Number(new URL(testOrigin).port);
+const python = process.platform === 'win32' ? 'python' : 'python3';
+
 module.exports = defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
@@ -8,7 +12,7 @@ module.exports = defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: 'http://localhost:4000',
+    baseURL: testOrigin,
     colorScheme: 'light',
     trace: 'on-first-retry',
   },
@@ -24,8 +28,8 @@ module.exports = defineConfig({
     })),
   ],
   webServer: {
-    command: process.platform === 'win32' ? 'python -m http.server 4000' : 'python3 -m http.server 4000',
-    port: 4000,
-    reuseExistingServer: !process.env.CI,
+    command: `${python} -m http.server ${port} --bind 127.0.0.1`,
+    port,
+    reuseExistingServer: false,
   },
 });
