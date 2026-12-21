@@ -30,7 +30,7 @@ Main landing page featuring:
 
 ### [books/](https://arjunvinod.com/books/)
 Reading list with:
-- Self-hosted book covers (`images/covers/`), fetched once from the Open Library Covers API at build time — no runtime third-party requests
+- Self-hosted book covers (`images/covers/`), downloaded from Open Library during book updates and served locally as WebP with JPEG fallback
 - List markup pre-rendered into static HTML for SEO and no-JS visitors
 - "Currently Reading" badge for in-progress books
 - Theme-aware placeholder generation for missing covers
@@ -55,7 +55,7 @@ The site uses a modern minimalist design language:
 - **SEO**: Meta tags, Open Graph, Twitter Cards, canonical URLs, pre-rendered content
 - **PWA Ready**: Web manifest and favicon set with multiple sizes for all platforms
 - **Analytics**: [GoatCounter](https://www.goatcounter.com/) — privacy-friendly, no cookies, GDPR-compliant. Dashboard at [arjunvinod.goatcounter.com](https://arjunvinod.goatcounter.com)
-- **CI**: GitHub Actions runs linting, unit tests, Playwright smoke and accessibility tests, and Lighthouse audits on every PR and push to master
+- **CI**: GitHub Actions runs linting, dependency license checks, unit tests, Playwright tests, visual comparisons, and Lighthouse audits on every PR and push to master
 
 ## Structure
 
@@ -77,10 +77,16 @@ The site uses a modern minimalist design language:
 │   ├── site.js             # Copyright year and scroll-reveal animations
 │   └── theme.js            # Theme toggle and persistence
 ├── scripts/
+│   ├── check-internal.js   # Offline link and asset checks
+│   ├── check-licenses.js   # Lockfile license checks
+│   ├── check-links.js      # External link checks
+│   ├── verify-deployment.js # Live deployment comparison
 │   ├── fetch-covers.js     # Downloads missing covers from Open Library into images/covers/
 │   ├── optimize-images.js  # Creates WebP versions of covers and large logos
 │   └── render-books.js     # Bakes the reading list into books/index.html
 ├── test/
+│   ├── licenses.test.js          # Dependency license checks
+│   ├── reliability.test.js       # Internal links and deployment checks
 │   ├── books.test.js             # Unit tests for ISBN helpers, covers, and rendered HTML
 │   ├── site-integrity.test.js    # Invariants for CSP hashes, metadata, manifest, and sitemap
 │   └── workflow-security.test.js # GitHub Actions SHA-pinning and permission checks
@@ -90,6 +96,7 @@ The site uses a modern minimalist design language:
 │   ├── layout.spec.js      # Viewport fit, skip links, mobile footer, print styles
 │   ├── not-found.spec.js   # Playwright smoke tests: 404 page from nested URLs
 │   ├── theme.spec.js       # Theme storage resilience and deferred-script fallback tests
+│   ├── visual.spec.js      # Desktop and mobile screenshot comparisons
 │   ├── a11y.spec.js        # axe-core WCAG 2.2 A/AA scans and hover contrast checks
 │   └── utils.js            # Shared helpers (external request blocking, error tracking)
 ├── images/
@@ -106,6 +113,8 @@ The site uses a modern minimalist design language:
 ├── .github/
 │   ├── dependabot.yml      # Weekly grouped updates for npm dev deps and Actions
 │   └── workflows/
+│       ├── links.yml       # Weekly external link check
+│       ├── verify-deployment.yml # Production verification after pushes to master
 │       ├── ci.yml          # Lint, unit tests, e2e, and Lighthouse on every PR/push
 │       └── claude.yml      # Maintainer-gated Claude Code assistant workflow
 ├── package.json            # Dev dependencies (linting, testing, Lighthouse)
@@ -118,7 +127,9 @@ The site uses a modern minimalist design language:
 
 ## Local Development
 
-Start a local web server:
+For maintenance and tests, install a Node.js version supported by `package.json`,
+run `npm ci` and install the browsers with `npx playwright install chromium firefox webkit`.
+Serving the static site only requires a local web server.
 
 ```bash
 python3 -m http.server 4000
@@ -133,6 +144,7 @@ npm run lint          # HTMLHint + Stylelint + ESLint (HTML, CSS & JS)
 npm run lint:html     # HTMLHint only
 npm run lint:css      # Stylelint only
 npm run lint:js       # ESLint only
+npm run check:licenses # Review dependency license declarations in the lockfile
 npm test              # Unit tests, site integrity, and offline internal link checks
 npm run test:e2e      # Playwright tests on a dedicated loopback server on port 4173
 npm run lighthouse    # Lighthouse CI (requires local server on port 4000)
@@ -156,10 +168,23 @@ deployed checkout to repeat the comparison without waiting for Pages.
 ### Adding a Book
 
 1. Add the entry to `READING_LIST` in `js/books.js`.
-2. Run `node scripts/fetch-covers.js` to download its cover into `images/covers/`.
-3. Run `node scripts/optimize-images.js` to create WebP previews using Playwright Chromium. Keep the original JPEG for fallback.
-4. Run `node scripts/render-books.js` to bake the updated list into `books/index.html`.
-5. Commit both cover images and regenerated HTML together — unit tests fail if either is missing or stale.
+2. Run `npm run books:update`. It downloads missing JPEGs, generates WebP covers with Playwright Chromium, and renders the list. A failed step stops the command.
+3. Stage the list, both cover formats and the rendered page. Run `npm test`. Review and refresh affected bookshelf screenshots on Windows as described below.
+
+Use `node scripts/fetch-covers.js --force` only to re-download **all** originals,
+then run `npm run books:update`. The update
+leaves unchanged WebP files alone. Use `node scripts/optimize-images.js` to
+include organization logos as well.
+
+### Dependency licenses
+
+`npm run check:licenses` checks every npm dependency entry in the lockfile,
+including nested and optional packages. CI fails when a license is missing
+or its complete expression differs from the set recorded in
+`scripts/check-licenses.js`. Inspect the reported dependency path, version,
+and upstream license before changing that set. The check tracks declared
+metadata only. It does not assess legal compatibility or cover fonts,
+book covers, logos, or GitHub Actions.
 
 ### Dependency Overrides
 
@@ -179,7 +204,7 @@ deployed checkout to repeat the comparison without waiting for Pages.
 | `minimatch` | `^11.0.8` |
 | `qs` | `^6.16.0` |
 
-Run `npm audit` after `npm install` to verify 0 vulnerabilities.
+Run `npm audit` after `npm ci` to review reported vulnerabilities.
 
 ## Technologies
 
@@ -187,7 +212,7 @@ Run `npm audit` after `npm install` to verify 0 vulnerabilities.
 - CSS3 with custom properties (CSS variables) for theming
 - Vanilla JavaScript (ES6+)
 - [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), self-hosted as latin woff2 subsets
-- Open Library Covers API for fetching book covers at build time (self-hosted thereafter)
+- Open Library Covers API for downloading missing covers during book updates
 - HTMLHint, Stylelint, ESLint, node:test, Playwright, and Lighthouse CI for quality assurance
 
 ## Theme System
@@ -211,7 +236,6 @@ The site implements a comprehensive theme toggle:
 
 ### Regression checks
 
-Install the browsers with `npx playwright install chromium firefox webkit`.
 Chromium, Firefox and WebKit run the same functional and accessibility tests.
 The narrow viewport navigation tests use touch input in all three engines.
 Firefox uses a resized viewport because it lacks mobile viewport emulation.

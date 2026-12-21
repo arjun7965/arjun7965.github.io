@@ -10,7 +10,9 @@ async function main() {
         const page = await browser.newPage();
         const images = READING_LIST.flatMap(section => section.books)
             .map(book => [localCoverPath(book), book.currentlyReading ? 320 : 224]);
-        images.push(['/images/organizations/greensight.png', 96], ['/images/organizations/kcg-college.png', 96]);
+        if (!process.argv.includes('--covers-only')) {
+            images.push(['/images/organizations/greensight.png', 96], ['/images/organizations/kcg-college.png', 96]);
+        }
 
         for (const [src, maxWidth] of images) {
             const file = path.join(__dirname, '..', src);
@@ -32,8 +34,13 @@ async function main() {
             });
             if (!result.startsWith('data:image/webp;')) throw new Error('WebP encoder unavailable');
             const encoded = Buffer.from(result.split(',')[1], 'base64');
+            const output = file.replace(/\.(jpg|png)$/, '.webp');
+            if (!encoded.length || encoded.length >= original.length) {
+                throw new Error('WebP must be smaller than the original: ' + src);
+            }
+            if (fs.existsSync(output) && fs.readFileSync(output).equals(encoded)) continue;
+            fs.writeFileSync(output, encoded);
             console.log(src, original.length, '->', encoded.length);
-            fs.writeFileSync(file.replace(/\.(jpg|png)$/, '.webp'), encoded);
         }
     } finally {
         await browser.close();

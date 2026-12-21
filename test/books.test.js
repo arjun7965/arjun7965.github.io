@@ -163,9 +163,9 @@ test('every book in the reading list has a self-hosted cover image and no orphan
         for (const book of section.books) {
             const relPath = localCoverPath(book);
             const file = path.join(__dirname, '..', relPath);
-            assert.ok(fs.existsSync(file), `missing cover for "${book.title}" — run: node scripts/fetch-covers.js`);
+            assert.ok(fs.existsSync(file), `missing cover for "${book.title}" — run: npm run books:update`);
             const webp = file.replace(/\.jpg$/, '.webp');
-            assert.ok(fs.existsSync(webp), 'Missing WebP cover. Run node scripts/optimize-images.js');
+            assert.ok(fs.existsSync(webp), 'Missing WebP cover. Run npm run books:update');
             assert.ok(fs.statSync(webp).size < fs.statSync(file).size, webp + ' must be smaller than the original');
             expectedFiles.add(path.basename(webp));
             expectedFiles.add(path.basename(file));
