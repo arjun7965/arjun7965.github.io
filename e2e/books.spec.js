@@ -63,6 +63,8 @@ test('covers are served self-hosted and actually load', async ({ page }) => {
     await expect(firstCover).toHaveAttribute('loading', 'eager');
     await expect(firstCover).toHaveAttribute('fetchpriority', 'high');
     await expect(covers.nth(1)).toHaveAttribute('loading', 'lazy');
+    await expect(covers.nth(1)).toHaveAttribute('fetchpriority', 'low');
+    await expect.poll(() => firstCover.evaluate(img => img.currentSrc)).toMatch(/\.webp$/);
     await expect.poll(() => firstCover.evaluate(img => img.complete && img.naturalWidth > 1)).toBe(true);
 });
 
@@ -83,6 +85,13 @@ test('each book has one title link that also covers its image', async ({ page })
                 .matches('.book-title-link');
         })).toBe(true);
     }
+});
+
+test('a failed WebP cover retries the original JPEG', async ({ page }) => {
+    await page.route('**/images/covers/*.webp', route => route.abort());
+    await page.goto('/books/');
+    const first = page.locator('.book-cover img').first();
+    await expect.poll(() => first.evaluate(img => img.naturalWidth > 0 ? img.currentSrc : '')).toMatch(/\.jpg$/);
 });
 
 test('a missing cover falls back to an SVG placeholder', async ({ page }) => {

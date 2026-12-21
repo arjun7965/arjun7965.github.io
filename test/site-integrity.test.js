@@ -133,3 +133,10 @@ test('self-hosted images stay within per-file transfer budgets', () => {
         assert.ok(bytes <= limitKiB * 1024, file + ' exceeds ' + limitKiB + ' KiB');
     }
 });
+
+test('the bookshelf loads only the cover handler and leaves list generation offline', () => {
+    const html = read('books/index.html');
+    assert.doesNotMatch(html, /src="\/js\/books\.js"/);
+    assert.match(html, /src="\/js\/book-covers\.js"/);
+    assert.ok(fs.statSync(path.join(ROOT, 'js/book-covers.js')).size < 5 * 1024);
+});
