@@ -1,8 +1,11 @@
-// Block every non-localhost request (e.g. GoatCounter analytics) so smoke
-// tests remain hermetic and deterministic. Fonts, logos, and book covers are
-// self-hosted, so they load normally from localhost.
+const testOrigin = 'http://127.0.0.1:4173';
+
+// Only allow the test server. The development preview may serve another checkout.
 async function blockExternalRequests(page) {
-    await page.route(/^https?:\/\/(?!localhost)/, route => route.abort());
+    await page.route(/^https?:/, route => {
+        const url = new URL(route.request().url());
+        return url.origin === testOrigin ? route.continue() : route.abort();
+    });
 }
 
 // Collect uncaught JS exceptions; resource-load failures (e.g. the blocked
@@ -13,4 +16,4 @@ function trackPageErrors(page) {
     return errors;
 }
 
-module.exports = { blockExternalRequests, trackPageErrors };
+module.exports = { testOrigin, blockExternalRequests, trackPageErrors };

@@ -133,12 +133,25 @@ npm run lint          # HTMLHint + Stylelint + ESLint (HTML, CSS & JS)
 npm run lint:html     # HTMLHint only
 npm run lint:css      # Stylelint only
 npm run lint:js       # ESLint only
-npm test              # Unit tests (node:test) for the ISBN helpers in js/books.js
-npm run test:e2e      # Playwright smoke tests; starts its own server on port 4000
+npm test              # Unit tests, site integrity, and offline internal link checks
+npm run test:e2e      # Playwright tests on a dedicated loopback server on port 4173
 npm run lighthouse    # Lighthouse CI (requires local server on port 4000)
 ```
 
-All of the above also run in CI (`.github/workflows/ci.yml`) on every PR and push to master.
+CI runs these checks on every PR and push to master. Keep the preview on
+port 4000. Playwright starts its own server and refuses to reuse an occupied
+port 4173, so tests cannot silently run against a different checkout.
+
+Use `npm run check:internal` for the offline link check alone. It checks
+tracked filenames with exact case, fragment targets, image candidates and CSS
+asset URLs. Stage new assets before running it.
+
+After a push to master, the Verify production workflow waits for a successful
+GitHub Pages deployment of that commit. It compares the published pages,
+assets, manifest, robots.txt and sitemap against the checkout, including a
+nested missing URL that must return the custom 404 page. Failed URLs are
+retried to allow for cache propagation. Run `npm run check:live` from the
+deployed checkout to repeat the comparison without waiting for Pages.
 
 ### Adding a Book
 
