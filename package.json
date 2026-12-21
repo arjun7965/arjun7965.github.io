@@ -11,6 +11,8 @@
     "lint:js": "eslint .",
     "lint": "npm run lint:html && npm run lint:css && npm run lint:js",
     "test": "node --test",
+    "books:update": "node scripts/fetch-covers.js && node scripts/optimize-images.js --covers-only && node scripts/render-books.js",
+    "check:licenses": "node scripts/check-licenses.js",
     "check:internal": "node scripts/check-internal.js",
     "check:live": "node scripts/verify-deployment.js",
     "check:links": "node scripts/check-links.js",

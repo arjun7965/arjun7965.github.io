@@ -26,7 +26,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint HTML and CSS
+      - name: Check dependency license declarations
+        run: npm run check:licenses
+
+      - name: Run HTML, CSS and JavaScript lint
         run: npm run lint
 
       - name: Run unit tests
