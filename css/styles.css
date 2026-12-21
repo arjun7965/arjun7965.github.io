@@ -960,7 +960,7 @@ footer {
    without JavaScript. site.js assigns short, capped delays within each group. */
 .js .expertise-card:not(.reveal-complete),
 .js .node:not(.reveal-complete),
-.js .book-item:not(.reveal-complete) {
+.js .book-item:not(.book-item-featured, .reveal-complete) {
   opacity: 0;
   transform: translateY(16px);
   transition:

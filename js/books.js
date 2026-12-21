@@ -1,3 +1,5 @@
+const { escapeHtml } = require('./book-covers.js');
+
 // Helper: Normalize ISBN (remove all non-digit characters except X)
 function normalizeIsbn(isbn) {
     return (isbn || '').toString().replace(/[^0-9X]/gi, '').toUpperCase();
@@ -58,16 +60,6 @@ function unique(arr) {
     return Array.from(new Set(arr.filter(Boolean)));
 }
 
-// Helper: escape text for safe interpolation into HTML markup and attributes
-function escapeHtml(text) {
-    return (text || '').toString()
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&apos;');
-}
-
 function buildIsbnCandidates({ isbn, altIsbns }) {
     const provided = normalizeIsbn(isbn || '');
     const manual = (altIsbns || '')
@@ -102,32 +94,6 @@ function openLibraryUrlForIsbn(isbn) {
 // named by each book's primary ISBN
 function localCoverPath(book) {
     return `/images/covers/${normalizeIsbn(book.isbn)}.jpg`;
-}
-
-function generatePlaceholderDataURI(title, author) {
-    const bg = document.documentElement.getAttribute('data-theme') === 'dark' ? '#2d2d2d' : '#e9eef3';
-    const fg = document.documentElement.getAttribute('data-theme') === 'dark' ? '#d0d0d0' : '#2c3e50';
-    const safeTitle = escapeHtml(title || 'No cover');
-    const safeAuthor = escapeHtml(author);
-    const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="600">
-            <rect width="100%" height="100%" fill="${bg}"/>
-            <foreignObject x="20" y="40" width="360" height="520">
-                <div xmlns="http://www.w3.org/1999/xhtml" style="font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,Arial,sans-serif; color:${fg}; display:flex; flex-direction:column; justify-content:center; height:100%;">
-                    <div style="font-size:28px; font-weight:700; line-height:1.2; margin-bottom:12px; word-wrap:break-word;">${safeTitle}</div>
-                    <div style="font-size:18px; opacity:0.8;">${safeAuthor}</div>
-                </div>
-            </foreignObject>
-        </svg>`;
-    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-}
-
-// Fallback for a missing/broken local cover: swap in a generated SVG
-function applyPlaceholder(img) {
-    const title = img.dataset.title || img.getAttribute('alt') || '';
-    const author = img.dataset.author || '';
-    img.src = generatePlaceholderDataURI(title, author);
-    img.dataset.loaded = 'placeholder';
 }
 
 const READING_LIST = [
@@ -254,13 +220,14 @@ function readingListHtml() {
                 : '';
             const loadingAttributes = bookIndex === 0
                 ? 'loading="eager" fetchpriority="high"'
-                : 'loading="lazy"';
+                : 'loading="lazy" fetchpriority="low"';
             bookIndex += 1;
             return `
                     <article class="book-item${featuredClass}">
-                        <div class="book-cover">
+                        <picture class="book-cover">
+                            <source type="image/webp" srcset="${localCoverPath(book).replace('.jpg', '.webp')}">
                             <img ${loadingAttributes} decoding="async" src="${escapeHtml(localCoverPath(book))}" alt="${escapeHtml(book.altText)}" data-title="${escapeHtml(shortTitleOf(book))}" data-author="${escapeHtml(book.author)}">
-                        </div>
+                        </picture>
                         <div class="book-details">
                             <h3 class="book-title"><a class="book-title-link" href="${escapeHtml(book.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(book.title)}</a>${badge}</h3>
                             <div class="book-author">by ${escapeHtml(book.author)}</div>
@@ -276,27 +243,6 @@ function readingListHtml() {
                 </div>
             </section>`;
     }).join('');
-}
-
-// Browser-only wiring; skipped when loaded in Node for unit tests
-if (typeof document !== 'undefined') {
-    // The list itself is pre-rendered static HTML. Wire up the cover
-    // fallbacks; a cover may have already failed before this deferred
-    // script ran, so check the settled state too.
-    document.querySelectorAll('.book-cover img').forEach(img => {
-        img.addEventListener('error', () => applyPlaceholder(img), { once: true });
-        if (img.complete && img.naturalWidth === 0) applyPlaceholder(img);
-    });
-
-    // Listen for theme changes and regenerate placeholder images
-    document.addEventListener('themeChanged', () => {
-        // Only regenerate placeholder images, not real book covers
-        document.querySelectorAll('.book-cover img[data-loaded="placeholder"]').forEach(img => {
-            const title = img.dataset.title || img.getAttribute('alt') || '';
-            const author = img.dataset.author || '';
-            img.src = generatePlaceholderDataURI(title, author);
-        });
-    });
 }
 
 // Export pure helpers for unit tests (Node only)

@@ -23,6 +23,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
     <link rel="icon" href="/images/favicon.ico">
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/styles.css">
     <style>
         .books-intro {
@@ -61,7 +62,7 @@
     <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}setTimeout(function(){if(!window.siteJsLoaded)document.documentElement.classList.remove('js')},3000);</script>
     <script src="/js/theme.js" defer></script>
     <script src="/js/site.js" defer></script>
-    <script src="/js/books.js" defer></script>
+    <script src="/js/book-covers.js" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main" tabindex="0">Skip to content</a>
@@ -96,9 +97,10 @@
                 <p class="section-description">Starting fresh in 2026 with explorations into psychology, philosophy, and personal growth.</p>
                 <div class="book-grid">
                     <article class="book-item book-item-featured">
-                        <div class="book-cover">
+                        <picture class="book-cover">
+                            <source type="image/webp" srcset="/images/covers/9780735216372.webp">
                             <img loading="eager" fetchpriority="high" decoding="async" src="/images/covers/9780735216372.jpg" alt="Thinking in Bets by Annie Duke" data-title="Thinking in Bets" data-author="Annie Duke">
-                        </div>
+                        </picture>
                         <div class="book-details">
                             <h3 class="book-title"><a class="book-title-link" href="https://www.thriftbooks.com/w/thinking-in-bets-making-smarter-decisions-when-you-dont-have-all-the-facts_annie-duke/18603016/#edition=20707873" target="_blank" rel="noopener noreferrer">Thinking in Bets: Making Smarter Decisions When You Don&apos;t Have All the Facts</a><span class="currently-reading-badge">Currently Reading</span></h3>
                             <div class="book-author">by Annie Duke</div>
@@ -106,9 +108,10 @@
                         </div>
                     </article>
                     <article class="book-item">
-                        <div class="book-cover">
-                            <img loading="lazy" decoding="async" src="/images/covers/9780670020744.jpg" alt="My Stroke of Insight by Jill Bolte Taylor" data-title="My Stroke of Insight" data-author="Jill Bolte Taylor">
-                        </div>
+                        <picture class="book-cover">
+                            <source type="image/webp" srcset="/images/covers/9780670020744.webp">
+                            <img loading="lazy" fetchpriority="low" decoding="async" src="/images/covers/9780670020744.jpg" alt="My Stroke of Insight by Jill Bolte Taylor" data-title="My Stroke of Insight" data-author="Jill Bolte Taylor">
+                        </picture>
                         <div class="book-details">
                             <h3 class="book-title"><a class="book-title-link" href="https://www.thriftbooks.com/w/my-stroke-of-insight-a-brain-scientists-personal-journey_jill-bolte-taylor/249568/#isbn=0670020745" target="_blank" rel="noopener noreferrer">My Stroke of Insight: A Brain Scientist&apos;s Personal Journey</a></h3>
                             <div class="book-author">by Jill Bolte Taylor</div>
@@ -116,9 +119,10 @@
                         </div>
                     </article>
                     <article class="book-item">
-                        <div class="book-cover">
-                            <img loading="lazy" decoding="async" src="/images/covers/9780679720201.jpg" alt="The Stranger by Albert Camus" data-title="The Stranger" data-author="Albert Camus (translated by Matthew Ward)">
-                        </div>
+                        <picture class="book-cover">
+                            <source type="image/webp" srcset="/images/covers/9780679720201.webp">
+                            <img loading="lazy" fetchpriority="low" decoding="async" src="/images/covers/9780679720201.jpg" alt="The Stranger by Albert Camus" data-title="The Stranger" data-author="Albert Camus (translated by Matthew Ward)">
+                        </picture>
                         <div class="book-details">
                             <h3 class="book-title"><a class="book-title-link" href="https://www.thriftbooks.com/w/the-stranger-by-albert-camus/247130/#isbn=0679720200" target="_blank" rel="noopener noreferrer">The Stranger</a></h3>
                             <div class="book-author">by Albert Camus (translated by Matthew Ward)</div>
@@ -126,9 +130,10 @@
                         </div>
                     </article>
                     <article class="book-item">
-                        <div class="book-cover">
-                            <img loading="lazy" decoding="async" src="/images/covers/9781788171151.jpg" alt="Mind to Matter by Dawson Church" data-title="Mind to Matter" data-author="Dawson Church">
-                        </div>
+                        <picture class="book-cover">
+                            <source type="image/webp" srcset="/images/covers/9781788171151.webp">
+                            <img loading="lazy" fetchpriority="low" decoding="async" src="/images/covers/9781788171151.jpg" alt="Mind to Matter by Dawson Church" data-title="Mind to Matter" data-author="Dawson Church">
+                        </picture>
                         <div class="book-details">
                             <h3 class="book-title"><a class="book-title-link" href="https://www.thriftbooks.com/w/mind-to-matter-the-astonishing-science-of-how-your-brain-creates-material-reality_dawson-church/18645933/#edition=19846831" target="_blank" rel="noopener noreferrer">Mind to Matter: The Astonishing Science of How Your Brain Creates Material Reality</a></h3>
                             <div class="book-author">by Dawson Church</div>
@@ -136,9 +141,10 @@
                         </div>
                     </article>
                     <article class="book-item">
-                        <div class="book-cover">
-                            <img loading="lazy" decoding="async" src="/images/covers/9781501197277.jpg" alt="The Courage to Be Disliked by Ichiro Kishimi and Fumitake Koga" data-title="The Courage to Be Disliked" data-author="Ichiro Kishimi and Fumitake Koga">
-                        </div>
+                        <picture class="book-cover">
+                            <source type="image/webp" srcset="/images/covers/9781501197277.webp">
+                            <img loading="lazy" fetchpriority="low" decoding="async" src="/images/covers/9781501197277.jpg" alt="The Courage to Be Disliked by Ichiro Kishimi and Fumitake Koga" data-title="The Courage to Be Disliked" data-author="Ichiro Kishimi and Fumitake Koga">
+                        </picture>
                         <div class="book-details">
                             <h3 class="book-title"><a class="book-title-link" href="https://www.thriftbooks.com/w/the-courage-to-be-disliked_ichiro-kishimi_fumitake-koga/10893847/#edition=73839563" target="_blank" rel="noopener noreferrer">The Courage to Be Disliked</a></h3>
                             <div class="book-author">by Ichiro Kishimi and Fumitake Koga</div>
@@ -152,9 +158,10 @@
                 <p class="section-description">In 2025, I became obsessed with one question: What is money? To find the answer, I read these six books, piecing together the history of our financial system. This journey transformed my understanding of what it means to operate in an economy built on fiat currency and geopolitical force, rather than the stability of sound money.</p>
                 <div class="book-grid">
                     <article class="book-item">
-                        <div class="book-cover">
-                            <img loading="lazy" decoding="async" src="/images/covers/9780593539118.jpg" alt="Paper Soldiers by Saleha Mohsin" data-title="Paper Soldiers" data-author="Saleha Mohsin">
-                        </div>
+                        <picture class="book-cover">
+                            <source type="image/webp" srcset="/images/covers/9780593539118.webp">
+                            <img loading="lazy" fetchpriority="low" decoding="async" src="/images/covers/9780593539118.jpg" alt="Paper Soldiers by Saleha Mohsin" data-title="Paper Soldiers" data-author="Saleha Mohsin">
+                        </picture>
                         <div class="book-details">
                             <h3 class="book-title"><a class="book-title-link" href="https://www.thriftbooks.com/w/paper-soldiers-how-the-weaponization-of-the-dollar-changed-the-world-order_saleha-mohsin/55037738/#edition=67591091" target="_blank" rel="noopener noreferrer">Paper Soldiers: How the Weaponization of the Dollar Changed the World Order</a></h3>
                             <div class="book-author">by Saleha Mohsin</div>
@@ -162,9 +169,10 @@
                         </div>
                     </article>
                     <article class="book-item">
-                        <div class="book-cover">
-                            <img loading="lazy" decoding="async" src="/images/covers/9781987817720.jpg" alt="The Case Against the Fed by Murray N. Rothbard" data-title="The Case Against the Fed" data-author="Murray N. Rothbard">
-                        </div>
+                        <picture class="book-cover">
+                            <source type="image/webp" srcset="/images/covers/9781987817720.webp">
+                            <img loading="lazy" fetchpriority="low" decoding="async" src="/images/covers/9781987817720.jpg" alt="The Case Against the Fed by Murray N. Rothbard" data-title="The Case Against the Fed" data-author="Murray N. Rothbard">
+                        </picture>
                         <div class="book-details">
                             <h3 class="book-title"><a class="book-title-link" href="https://www.thriftbooks.com/w/the-case-against-the-fed_murray-n-rothbard/343797/#edition=4404863" target="_blank" rel="noopener noreferrer">The Case Against the Fed</a></h3>
                             <div class="book-author">by Murray N. Rothbard</div>
@@ -172,9 +180,10 @@
                         </div>
                     </article>
                     <article class="book-item">
-                        <div class="book-cover">
-                            <img loading="lazy" decoding="async" src="/images/covers/9798992242515.jpg" alt="The Big Print by Lawrence Lepard" data-title="The Big Print" data-author="Lawrence Lepard">
-                        </div>
+                        <picture class="book-cover">
+                            <source type="image/webp" srcset="/images/covers/9798992242515.webp">
+                            <img loading="lazy" fetchpriority="low" decoding="async" src="/images/covers/9798992242515.jpg" alt="The Big Print by Lawrence Lepard" data-title="The Big Print" data-author="Lawrence Lepard">
+                        </picture>
                         <div class="book-details">
                             <h3 class="book-title"><a class="book-title-link" href="https://www.amazon.com/dp/B0F2NCPQ2K" target="_blank" rel="noopener noreferrer">The Big Print: What Happened to America and How Sound Money Will Fix It</a></h3>
                             <div class="book-author">by Lawrence Lepard</div>
@@ -182,9 +191,10 @@
                         </div>
                     </article>
                     <article class="book-item">
-                        <div class="book-cover">
-                            <img loading="lazy" decoding="async" src="/images/covers/1999257405.jpg" alt="The Price of Tomorrow by Jeff Booth" data-title="The Price of Tomorrow" data-author="Jeff Booth">
-                        </div>
+                        <picture class="book-cover">
+                            <source type="image/webp" srcset="/images/covers/1999257405.webp">
+                            <img loading="lazy" fetchpriority="low" decoding="async" src="/images/covers/1999257405.jpg" alt="The Price of Tomorrow by Jeff Booth" data-title="The Price of Tomorrow" data-author="Jeff Booth">
+                        </picture>
                         <div class="book-details">
                             <h3 class="book-title"><a class="book-title-link" href="https://www.amazon.com/Price-Tomorrow-Deflation-Abundant-Future/dp/1999257405" target="_blank" rel="noopener noreferrer">The Price of Tomorrow: Why Deflation Is the Key to an Abundant Future</a></h3>
                             <div class="book-author">by Jeff Booth</div>
@@ -192,9 +202,10 @@
                         </div>
                     </article>
                     <article class="book-item">
-                        <div class="book-cover">
-                            <img loading="lazy" decoding="async" src="/images/covers/1736110527.jpg" alt="Layered Money by Nik Bhatia" data-title="Layered Money" data-author="Nik Bhatia">
-                        </div>
+                        <picture class="book-cover">
+                            <source type="image/webp" srcset="/images/covers/1736110527.webp">
+                            <img loading="lazy" fetchpriority="low" decoding="async" src="/images/covers/1736110527.jpg" alt="Layered Money by Nik Bhatia" data-title="Layered Money" data-author="Nik Bhatia">
+                        </picture>
                         <div class="book-details">
                             <h3 class="book-title"><a class="book-title-link" href="https://www.amazon.com/Layered-Money-Dollars-Bitcoin-Currencies/dp/1736110527" target="_blank" rel="noopener noreferrer">Layered Money: From Gold and Dollars to Bitcoin and Central Bank Digital Currencies</a></h3>
                             <div class="book-author">by Nik Bhatia</div>
@@ -202,9 +213,10 @@
                         </div>
                     </article>
                     <article class="book-item">
-                        <div class="book-cover">
-                            <img loading="lazy" decoding="async" src="/images/covers/1541736184.jpg" alt="The Deficit Myth by Stephanie Kelton" data-title="The Deficit Myth" data-author="Stephanie Kelton">
-                        </div>
+                        <picture class="book-cover">
+                            <source type="image/webp" srcset="/images/covers/1541736184.webp">
+                            <img loading="lazy" fetchpriority="low" decoding="async" src="/images/covers/1541736184.jpg" alt="The Deficit Myth by Stephanie Kelton" data-title="The Deficit Myth" data-author="Stephanie Kelton">
+                        </picture>
                         <div class="book-details">
                             <h3 class="book-title"><a class="book-title-link" href="https://www.amazon.com/Deficit-Myth-Monetary-Peoples-Economy/dp/1541736184" target="_blank" rel="noopener noreferrer">The Deficit Myth: Modern Monetary Theory and the Birth of the People&apos;s Economy</a></h3>
                             <div class="book-author">by Stephanie Kelton</div>

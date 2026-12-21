@@ -72,11 +72,13 @@ The site uses a modern minimalist design language:
 │   └── styles.css          # Shared styles, theme system, @font-face rules
 ├── fonts/                  # Self-hosted Inter (variable) and JetBrains Mono woff2
 ├── js/
-│   ├── books.js            # READING_LIST data, ISBN helpers, cover fallback wiring
+│   ├── books.js            # READING_LIST data, ISBN helpers, HTML generation
+│   ├── book-covers.js      # Browser cover fallback and theme-aware placeholders
 │   ├── site.js             # Copyright year and scroll-reveal animations
 │   └── theme.js            # Theme toggle and persistence
 ├── scripts/
 │   ├── fetch-covers.js     # Downloads missing covers from Open Library into images/covers/
+│   ├── optimize-images.js  # Creates WebP versions of covers and large logos
 │   └── render-books.js     # Bakes the reading list into books/index.html
 ├── test/
 │   ├── books.test.js             # Unit tests for ISBN helpers, covers, and rendered HTML
@@ -142,8 +144,9 @@ All of the above also run in CI (`.github/workflows/ci.yml`) on every PR and pus
 
 1. Add the entry to `READING_LIST` in `js/books.js`.
 2. Run `node scripts/fetch-covers.js` to download its cover into `images/covers/`.
-3. Run `node scripts/render-books.js` to bake the updated list into `books/index.html`.
-4. Commit the cover image and regenerated HTML together — unit tests fail if either is missing or stale.
+3. Run `node scripts/optimize-images.js` to create WebP previews using Playwright Chromium. Keep the original JPEG for fallback.
+4. Run `node scripts/render-books.js` to bake the updated list into `books/index.html`.
+5. Commit both cover images and regenerated HTML together — unit tests fail if either is missing or stale.
 
 ### Dependency Overrides
 
