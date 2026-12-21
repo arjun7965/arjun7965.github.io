@@ -24,7 +24,7 @@ module.exports = defineConfig({
     ...['firefox', 'webkit'].map(browserName => ({
       name: browserName,
       use: { browserName },
-      testMatch: /(?:layout|theme|books)\.spec\.js$/,
+      testIgnore: /visual\.spec\.js$/,
     })),
   ],
   webServer: {
