@@ -1,4 +1,4 @@
-const { test, expect, devices } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');
 const { blockExternalRequests, trackPageErrors } = require('./utils');
 
 test.beforeEach(async ({ page }) => {
@@ -339,22 +339,22 @@ test.describe('mobile navigation', () => {
 
 for (const width of [320, 390, 1440]) {
     test.describe(`experience navigation at ${width}px`, () => {
-        const device = width < 600 ? devices['Pixel 7'] : devices['Desktop Chrome'];
+        const touch = width < 600;
         test.use({
-            userAgent: device.userAgent,
-            deviceScaleFactor: device.deviceScaleFactor,
-            isMobile: device.isMobile,
-            hasTouch: device.hasTouch,
+            deviceScaleFactor: touch ? 2.625 : 1,
+            // Firefox supports touch input but not mobile viewport emulation.
+            isMobile: async ({ browserName }, use) => use(touch && browserName !== 'firefox'),
+            hasTouch: touch,
             viewport: { width, height: 844 },
         });
 
-        test('experience links leave the section below the sticky header', async ({ page, isMobile }) => {
+        test('experience links leave the section below the sticky header', async ({ page, hasTouch }) => {
             for (const navigation of ['click', 'direct link']) {
                 await page.goto(navigation === 'click' ? '/' : '/#experience');
                 await page.evaluate(() => document.fonts.ready);
                 if (navigation === 'click') {
                     const link = page.getByRole('link', { name: 'View experience' });
-                    if (isMobile) await link.tap();
+                    if (hasTouch) await link.tap();
                     else await link.click();
                 }
                 await expect(page).toHaveURL(/\/#experience$/);

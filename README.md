@@ -212,11 +212,21 @@ The site implements a comprehensive theme toggle:
 ### Regression checks
 
 Install the browsers with `npx playwright install chromium firefox webkit`.
-Chromium runs the full suite. Firefox and WebKit also run the layout, theme,
-and bookshelf tests. The Windows CI job compares Chromium screenshots of the
-homepage and featured book. After an intentional design change, run
+Chromium, Firefox and WebKit run the same functional and accessibility tests.
+The narrow viewport navigation tests use touch input in all three engines.
+Firefox uses a resized viewport because it lacks mobile viewport emulation.
+The Windows CI job compares Chromium screenshots of the introduction,
+navigation, timeline, footer, 404 content, featured book and complete reading
+list. After an intentional design change, run
 `npx playwright test visual.spec.js --project=chromium --update-snapshots`
 on Windows and inspect the new images before committing them.
+
+Lighthouse CI checks the median of three runs per page. The homepage has a
+180 KiB transfer budget and Books has 275 KiB. CI fails when either page
+exceeds its budget, scores below 100 for accessibility, or has cumulative
+layout shift above 0.1. Performance below 95 and largest contentful paint
+above 2.5 seconds produce warnings while we measure CI variability.
+Best practices and SEO retain their 90-point warning thresholds.
 
 `npm test` checks image file sizes (100 KiB per asset, 256 KiB for social
 previews) and validates the homepage profile metadata. Run `npm run check:links`
