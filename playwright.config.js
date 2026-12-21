@@ -28,7 +28,7 @@ module.exports = defineConfig({
     })),
   ],
   webServer: {
-    command: `${python} -m http.server ${port} --bind 127.0.0.1`,
+    command: `${python} scripts/serve-tests.py ${port}`,
     port,
     reuseExistingServer: false,
   },
