@@ -105,8 +105,8 @@ test('favicon.ico uses a valid ICO container header', () => {
 test('HTML linter script covers every HTML page', () => {
     const pkg = JSON.parse(read('package.json'));
     const args = pkg.scripts['lint:html'].trim().split(/\s+/);
-    assert.equal(args[0], 'htmlhint');
-    const fileArgs = args.slice(1).filter(arg => !arg.startsWith('-'));
+    assert.deepEqual(args.slice(0, 2), ['node', 'scripts/lint-html.js']);
+    const fileArgs = args.slice(2).filter(arg => !arg.startsWith('-'));
     assert.deepEqual([...fileArgs].sort(), [...HTML_FILES].sort());
 });
 
