@@ -189,7 +189,7 @@ book covers, logos, or GitHub Actions.
 
 ### Dependency Overrides
 
-`package.json` pins patched versions of several transitive dev dependencies via the npm `overrides` field, avoiding breaking major bumps of the direct deps that pull them in:
+`package.json` pins patched versions of several transitive dev dependencies via the npm `overrides` field:
 
 | Package | Pinned to |
 |---|---|
@@ -200,10 +200,14 @@ book covers, logos, or GitHub Actions.
 | `ip-address` | `^10.1.1` |
 | `postcss` | `^8.5.25` |
 | `chrome-launcher` | `^1.2.1` |
-| `glob` | `^14.0.9` |
-| `lighthouse` | `13.4.1` |
-| `minimatch` | `^11.0.8` |
+| `glob` | `^15.0.20` |
+| `minimatch` | `^11.0.31` |
 | `qs` | `^6.16.0` |
+| `htmlparser2` under `postcss-html` | Same range as the direct `htmlparser2` dependency |
+
+The HTML linter uses the HTMLHint API because its CLI calls a stream function
+removed in Glob 15. The parser override lets Stylelint use the same
+`htmlparser2` release as the internal-link checker.
 
 Run `npm audit` after `npm ci` to review reported vulnerabilities.
 
